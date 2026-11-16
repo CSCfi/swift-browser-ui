@@ -23,7 +23,6 @@ from swift_browser_ui.upload.api import (
     handle_get_object,
     handle_get_object_header,
     handle_health_check,
-    handle_post_object_chunk,
     handle_post_object_options,
     handle_project_key,
     handle_project_whitelist,
@@ -158,7 +157,6 @@ async def servinit() -> aiohttp.web.Application:
                 "/{project}/{container}/{object_name:.*}",
                 handle_download_shared_object_options,
             ),
-            aiohttp.web.post("/{project}/{container}", handle_post_object_chunk),
             aiohttp.web.options("/{project}/{container}", handle_post_object_options),
         ]
     )
