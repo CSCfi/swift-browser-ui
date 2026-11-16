@@ -19,15 +19,12 @@ from swift_browser_ui.upload.api import (
     handle_batch_remove_sharing_whitelist,
     handle_check_sharing_whitelist,
     handle_delete_project_whitelist,
-    handle_download_shared_object_options,
-    handle_get_object,
     handle_get_object_header,
     handle_health_check,
-    handle_post_object_options,
+    handle_object_header_options,
     handle_project_key,
     handle_project_whitelist,
     handle_put_object_header,
-    handle_upload_encrypted_object_options,
     handle_whitelist_options,
 )
 from swift_browser_ui.upload.auth import (
@@ -105,7 +102,7 @@ async def servinit() -> aiohttp.web.Application:
         [
             aiohttp.web.options(
                 "/header/{project}/{container}/{object_name:.*}",
-                handle_upload_encrypted_object_options,
+                handle_object_header_options,
             ),
             aiohttp.web.get(
                 "/header/{project}/{container}/{object_name:.*}",
@@ -147,17 +144,6 @@ async def servinit() -> aiohttp.web.Application:
                 "/cryptic/{project}/{container}",
                 handle_whitelist_options,
             ),
-        ]
-    )
-
-    app.add_routes(
-        [
-            aiohttp.web.get("/{project}/{container}/{object_name:.*}", handle_get_object),
-            aiohttp.web.options(
-                "/{project}/{container}/{object_name:.*}",
-                handle_download_shared_object_options,
-            ),
-            aiohttp.web.options("/{project}/{container}", handle_post_object_options),
         ]
     )
 

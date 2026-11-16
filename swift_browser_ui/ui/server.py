@@ -26,7 +26,6 @@ from swift_browser_ui.ui.api import (
     aws_list_buckets,
     aws_update_bucket_cors,
     close_upload_session,
-    get_crypted_upload_session,
     get_os_user,
     get_upload_session,
     keystone_gen_ec2,
@@ -267,10 +266,6 @@ async def servinit(
         [
             aiohttp.web.delete("/upload/{project}", close_upload_session),
             aiohttp.web.get("/upload/{project}/{container}", get_upload_session),
-            aiohttp.web.get(
-                "/enupload/{project}/{container}/{object_name:.*}",
-                get_crypted_upload_session,
-            ),
         ]
     )
 
