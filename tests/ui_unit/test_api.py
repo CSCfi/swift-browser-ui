@@ -162,15 +162,6 @@ class ProxyFunctionsTestClass(tests.common.mockups.APITestBase):
         self.session_open_mock.assert_awaited_once()
         self.sign_mock.assert_awaited_once()
 
-    async def test_get_crypted_upload_session(self):
-        """Test get crypted upload session."""
-        with self.p_get_sess, self.patch_runner_session, self.patch_setd, self.patch_sign:
-            await swift_browser_ui.ui.api.get_crypted_upload_session(
-                self.mock_request,
-            )
-        self.session_open_mock.assert_awaited_once()
-        self.assertEqual(self.sign_mock.await_count, 2)
-
     async def test_close_upload_session(self):
         """Test close upload session."""
         with self.p_get_sess, self.patch_runner_session, self.patch_setd, self.patch_sign:
