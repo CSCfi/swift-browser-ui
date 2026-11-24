@@ -237,9 +237,7 @@ export default {
                   text: true,
                   size: "small",
                   onClick: ({ event }) => {
-                    item.name.match(".c4gh") || item.name === UNENCRYPTED_FILE || item?.folder
-                      ? this.beginDownload(item, event.isTrusted)
-                      : this.navDownload(item.url);
+                    this.beginDownload(item, event.isTrusted);
                   },
                   disabled: this.owner != undefined &&
                     this.accessRights.length === 0,
@@ -442,9 +440,6 @@ export default {
           addErrorToastOnMain(this.$t("message.download.error"));
         });
       }
-    },
-    navDownload(url) {
-      window.open(url, "_blank");
     },
     setHeaders() {
       this.headers = [
