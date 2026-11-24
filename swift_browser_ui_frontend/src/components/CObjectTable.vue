@@ -422,7 +422,7 @@ export default {
         ).then(() => {
           console.log(`Started downloading folder ${object.name}`);
         }).catch((error) => {
-          console.error("Error adding a download:");
+          console.error(`Error adding a folder download for ${object.name}:`);
           console.error(error);
           addErrorToastOnMain(this.$t("message.download.error"));
         });
@@ -435,7 +435,7 @@ export default {
         ).then(() => {
           console.log(`Started downloading object ${object.name}`);
         }).catch((error) => {
-          console.error("Error adding an object download:");
+          console.error(`Error adding an object download for ${object.name}:`);
           console.error(error);
           addErrorToastOnMain(this.$t("message.download.error"));
         });

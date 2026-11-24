@@ -492,7 +492,10 @@ export default {
       // Don't attempt to download an empty bucket
       const bucketHasContent = await this.ensureBucketState(
         container, false, this.$t("message.container_ops.downloadNotEmpty"));
-      if (!bucketHasContent) return;
+      if (!bucketHasContent) {
+        console.log(`Cannot download empty bucket ${container}`);
+        return;
+      }
 
       //add test param to test direct downloads
       //by using origin private file system (OPFS)
@@ -506,7 +509,9 @@ export default {
         test,
       ).then(() => {
         console.log(`Started downloading all objects from container ${container}`);
-      }).catch(() => {
+      }).catch((error) => {
+        console.error(`Error adding a bucket download for ${container}:`);
+        console.error(error);
         addErrorToastOnMain(this.$t("message.download.error"));
       });
     },

@@ -367,7 +367,7 @@ export default class S3DownloadSocket {
   ) {
     // Before adding the download, ensure that we have retained access as the owner
     if (!owner) {
-      console.log("Not downloading from shared bucket, ensure access is retained.");
+      console.log("Not downloading from shared bucket, ensure owner access is retained.");
       try {
         await ensureCollaborateAccessPolicy(bucket);
       } catch {
@@ -387,18 +387,27 @@ export default class S3DownloadSocket {
       // Preserve owner access to segments
       try {
         await ensureCollaborateAccessPolicy(`${bucket}_segments`);
-      } catch {}
+      } catch {
+        console.warn(`Could not ensure access to ${bucket}_segments, bucket might not exist`);
+      }
     }
 
 
     // get random id
     const sessionId = window.crypto.randomUUID();
-    console.log(`Beginning download session with UUID ${sessionId}`);
+
+    console.log(
+      `Beginning download session ${sessionId}: bucket ${bucket}, `
+      + `${objects.length ? `${objects.length} object(s)` : "whole bucket"}, `
+      + `${owner ? `shared from ${owner}` : "own bucket"}, `
+      + `${this.useServiceWorker ? "service worker" : "direct"} download`,
+    );
 
     let ownerName = "";
     if (owner) {
       let ids = await this.$store.sharingClient.projectCheckIDs(owner);
       ownerName = ids.name;
+      console.log("Retrieved owner name for download");
     }
 
     let fileHandle = undefined;
@@ -483,6 +492,7 @@ export default class S3DownloadSocket {
             ],
           });
         }
+        console.log("Posting files to download worker");
         this.downWorker.postMessage({
           command: "downloadFiles",
           id: sessionId,
@@ -494,6 +504,7 @@ export default class S3DownloadSocket {
           test: test,
         });
       } else {
+        console.log("Instructing ServiceWorker to add files to the downloads.");
         navigator.serviceWorker.ready.then(reg => {
           reg.active.postMessage({
             command: "downloadFiles",
