@@ -53,9 +53,15 @@ export function saveConsoleEntry(level, entry) {
 }
 
 function formatEntry(entry) {
-  if (typeof entry === "string") {
-    return entry;
-  } else {
+  if (typeof entry === "string") return entry;
+  if (entry instanceof Error || entry instanceof DOMException) {
+    // Error properties are non-enumerable, JSON.stringify gives "{}"
+    return `${entry?.name}: ${entry?.message}`;
+  }
+  try {
     return JSON.stringify(entry);
+  } catch {
+    // e.g. circular references
+    return String(entry);
   }
 }
