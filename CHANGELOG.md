@@ -11,6 +11,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 
 - Remove v2 upload/download implementation and msgpack (#1407)
 
+### Security
+
+- Update Docker image Python version and specify pip version due to vulnerabilities
+
 ## [2026.11.0] - 2026-11-05
 
 ### Changed
