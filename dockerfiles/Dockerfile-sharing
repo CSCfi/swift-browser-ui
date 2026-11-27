@@ -1,7 +1,5 @@
 FROM docker.io/python:3.12.16-alpine3.24 as BACKEND
 
-ARG PIP_VERSION
-
 COPY pyproject.toml /root/swift_sharing/pyproject.toml
 COPY README.md /root/swift_sharing/README.md
 COPY swift_browser_ui /root/swift_sharing/swift_browser_ui
@@ -25,6 +23,10 @@ COPY --from=BACKEND /usr/local/lib/python3.12 /usr/local/lib/python3.12/
 COPY --from=BACKEND /usr/local/bin/gunicorn /usr/local/bin/
 
 COPY --from=BACKEND /usr/local/bin/swift-x-account-sharing /usr/local/bin
+
+# Remove pip from final image
+RUN python -m pip uninstall -y pip \
+    && rm -f /usr/local/bin/pip* /usr/local/lib/python3.12/ensurepip/_bundled/pip-*.whl
 
 RUN mkdir -p /app
 
