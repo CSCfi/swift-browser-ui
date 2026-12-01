@@ -16,6 +16,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 
 - Update Docker image Python version and specify pip version due to vulnerabilities
 
+### Changed
+
+- Update Cypress package and remove Cypress cloud package (#1407)
+
 ## [2026.11.0] - 2026-11-05
 
 ### Changed
