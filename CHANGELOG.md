@@ -9,6 +9,7 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 
 ### Removed
 
+- Removed jest (#1407)
 - Remove v2 upload/download implementation and msgpack (#1407)
 
 ### Security
