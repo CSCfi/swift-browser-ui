@@ -1,5 +1,4 @@
 const { defineConfig } = require("cypress");
-const { cloudPlugin } = require("cypress-cloud/plugin");
 const { Client } = require("pg");
 const { spawn } = require("node:child_process");
 const { rmdir, existsSync } = require("fs");
@@ -16,7 +15,7 @@ module.exports = defineConfig({
   videoCompression: false,
   defaultCommandTimeout: 10000,
   e2e: {
-    setupNodeEvents(on, config) {
+    setupNodeEvents(on) {
       on("task", {
         async resetDB() {
           // Connect to Sharing DB from Node
@@ -71,7 +70,6 @@ module.exports = defineConfig({
           return null;
         },
       });
-      return cloudPlugin(on, config);
     },
     // baseUrl: "https://172.17.0.1:8081/",
     baseUrl: "https://sd-connect.dev:8081/",
