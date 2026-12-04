@@ -7,6 +7,8 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 
 ## [Unreleased]
 
+## [2026.12.0] - 2026-12-04
+
 ### Removed
 
 - Removed jest (#1407)
@@ -19,6 +21,12 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 ### Changed
 
 - Update Cypress package and remove Cypress cloud package (#1407)
+
+### Fixed
+
+- Fix unreadable S3 command names in logs (#1420)
+- Removed failing swift download function for unencrypted objects (#1419)
+- Fixed and improved error logging (#1418)
 
 ## [2026.11.0] - 2026-11-05
 
@@ -927,7 +935,8 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 - GH (GH #493) redesign upload UI
   - removed vue-material-design-icons
 
-[Unreleased]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/swift-browser-ui/compare/2026.11.0...HEAD
+[Unreleased]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/swift-browser-ui/compare/2026.12.0...HEAD
+[2026.12.0]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/swift-browser-ui/compare/2026.11.0...2026.12.0
 [2026.11.0]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/swift-browser-ui/compare/2026.10.1...2026.11.0
 [2026.10.1]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/swift-browser-ui/compare/2026.10.0...2026.10.1
 [2026.10.0]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/swift-browser-ui/compare/2026.9.4...2026.10.0
