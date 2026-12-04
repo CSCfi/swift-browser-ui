@@ -167,10 +167,16 @@ export default defineConfig(({ command, mode }) => {
       emptyOutDir: true,
       cssMinify: true,
       reportCompressedSize: false,
-      rollupOptions: {
+      rolldownOptions: {
         input: pages,
+        // keep original class names (AWS command classes)
+        keepNames: true,
         output: {
           dir: "dist",
+          minify: {
+            mangle: { keepNames: { function: false, class: true }},
+            compress: { keepNames: { function: false, class: true }},
+          },
         },
       },
     },
