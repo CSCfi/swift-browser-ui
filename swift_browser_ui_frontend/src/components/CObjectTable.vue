@@ -237,9 +237,7 @@ export default {
                   text: true,
                   size: "small",
                   onClick: ({ event }) => {
-                    item.name.match(".c4gh") || item.name === UNENCRYPTED_FILE || item?.folder
-                      ? this.beginDownload(item, event.isTrusted)
-                      : this.navDownload(item.url);
+                    this.beginDownload(item, event.isTrusted);
                   },
                   disabled: this.owner != undefined &&
                     this.accessRights.length === 0,
@@ -424,7 +422,7 @@ export default {
         ).then(() => {
           console.log(`Started downloading folder ${object.name}`);
         }).catch((error) => {
-          console.error("Error adding a download:");
+          console.error(`Error adding a folder download for ${object.name}:`);
           console.error(error);
           addErrorToastOnMain(this.$t("message.download.error"));
         });
@@ -437,14 +435,11 @@ export default {
         ).then(() => {
           console.log(`Started downloading object ${object.name}`);
         }).catch((error) => {
-          console.error("Error adding an object download:");
+          console.error(`Error adding an object download for ${object.name}:`);
           console.error(error);
           addErrorToastOnMain(this.$t("message.download.error"));
         });
       }
-    },
-    navDownload(url) {
-      window.open(url, "_blank");
     },
     setHeaders() {
       this.headers = [
