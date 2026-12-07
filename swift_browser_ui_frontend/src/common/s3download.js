@@ -21,10 +21,7 @@ import {
   timeout,
   UNENCRYPTED_FILE,
 } from "./globalFunctions";
-import {
-  getUploadEndpoint,
-  signedFetch,
-} from "./api";
+import { signedFetch } from "./api";
 import { awsListObjects, ensureCollaborateAccessPolicy } from "./s3commands";
 
 export default class S3DownloadSocket {
@@ -281,11 +278,6 @@ export default class S3DownloadSocket {
     }
 
     let whitelistPath = `/cryptic/${this.project}/whitelist`;
-    let upInfo = await getUploadEndpoint(
-      this.active,
-      this.project,
-      bucket,
-    );
     await signedFetch(
       "PUT",
       this.$store.uploadEndpoint,
@@ -293,7 +285,6 @@ export default class S3DownloadSocket {
       pubkey,
       {
         flavor: "crypt4gh",
-        session: upInfo.id,
         ...(keyUUID !== undefined ? {key_name: keyUUID} : {}),
       },
     );
@@ -308,7 +299,6 @@ export default class S3DownloadSocket {
         `/header/${this.project}/${bucket}/${file.name}`,
         undefined,
         {
-          session: upInfo.id,
           owner: ownerName,
           ...(keyUUID !== undefined ? {key_name: keyUUID} : {}),
         },
@@ -330,7 +320,6 @@ export default class S3DownloadSocket {
       whitelistPath,
       undefined,
       {
-        session: upInfo.id,
         ...(keyUUID !== undefined ? {key_name: keyUUID}: {}),
       },
     );

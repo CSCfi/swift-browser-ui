@@ -56,8 +56,6 @@ let proxy = {
   "/login/credentials":   proxyTo,
   "/login/return":        proxyTo,
   "/login/rescope":       proxyTo,
-  "/upload":              proxyTo,
-  "/download":            proxyTo,
   "/sign":                proxyTo,
   "/replicate":           proxyTo,
   "/token":               proxyTo,

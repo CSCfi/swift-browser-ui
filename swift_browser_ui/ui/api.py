@@ -2,7 +2,6 @@
 
 import asyncio
 import json
-import ssl
 import time
 import typing
 from datetime import datetime
@@ -11,21 +10,15 @@ import aioboto3
 import aiohttp.web
 import aiohttp_session
 import botocore.exceptions
-import certifi
 
 from swift_browser_ui.common.vault_client import VaultClient
 from swift_browser_ui.ui._convenience import (
     ldap_get_project_titles,
-    open_upload_runner_session,
     prune_sensitive_session_info,
-    sign,
 )
 from swift_browser_ui.ui.replicate import ObjectReplicator
 from swift_browser_ui.ui.settings import setd
 from swift_browser_ui.upload.common import VAULT_CLIENT
-
-ssl_context = ssl.create_default_context()
-ssl_context.load_verify_locations(certifi.where())
 
 
 async def get_os_user(request: aiohttp.web.Request) -> aiohttp.web.Response:
@@ -578,54 +571,3 @@ async def replicate_bucket(
 
     asyncio.create_task(replicator.replicate_objects())
     return aiohttp.web.HTTPAccepted(text="Replication started")
-
-
-async def get_upload_session(
-    request: aiohttp.web.Request,
-) -> aiohttp.web.Response:
-    """Return a pre-signed upload runner session for upload target."""
-    session = await aiohttp_session.get_session(request)
-    request.app["Log"].info(
-        "API call for object upload runner info request from "
-        f"{request.remote}, sess: {prune_sensitive_session_info(session)} :: {time.ctime()}"
-    )
-    project = ""
-    if "project" in request.query:
-        project = request.query["project"]
-    runner_id = await open_upload_runner_session(request, project=project)
-    path = f"/{request.match_info['project']}/{request.match_info['container']}"
-    signature = await sign(3600, path)
-    return aiohttp.web.json_response(
-        {
-            "id": runner_id,
-            "url": f"{setd['upload_external_endpoint']}{path}",
-            "host": setd["upload_external_endpoint"],
-            "signature": signature,
-        }
-    )
-
-
-async def close_upload_session(
-    request: aiohttp.web.Request,
-    project: str = "",
-) -> aiohttp.web.Response:
-    """Close the upload session opened for the token."""
-    session = await aiohttp_session.get_session(request)
-    status = 204
-    if not project:
-        project = request.match_info["project"]
-    if "runner" in session["projects"][project]:
-        runner = session["projects"][project]["runner"]
-        client = request.app["api_client"]
-        path = f"{setd['upload_internal_endpoint']}/{project}"
-        signature = await sign(3600, f"/{project}")
-        async with client.delete(
-            path,
-            cookies={"RUNNER_SESSION_ID": runner},
-            params=signature,
-            ssl=ssl_context,
-        ) as resp:
-            status = resp.status
-        session["projects"][project].pop("runner")
-        session.changed()
-    return aiohttp.web.Response(status=status)

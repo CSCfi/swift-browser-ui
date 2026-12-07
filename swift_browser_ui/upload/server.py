@@ -27,10 +27,6 @@ from swift_browser_ui.upload.api import (
     handle_put_object_header,
     handle_whitelist_options,
 )
-from swift_browser_ui.upload.auth import (
-    handle_login,
-    handle_logout,
-)
 from swift_browser_ui.upload.common import VAULT_CLIENT
 
 # temporarily ignore typecheck from mypy until
@@ -86,16 +82,6 @@ async def servinit() -> aiohttp.web.Application:
     app[VAULT_CLIENT] = VaultClient(http_client)
 
     app.add_routes([aiohttp.web.get("/health", handle_health_check)])
-
-    # Add auth related routes
-    # Can use direct project post for creating a session, as it's intuitive
-    # and POST upload against an account doesn't exist
-    app.add_routes(
-        [
-            aiohttp.web.post("/{project}", handle_login),
-            aiohttp.web.delete("/{project}", handle_logout),
-        ]
-    )
 
     # Add api routes
     app.add_routes(

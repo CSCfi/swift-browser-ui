@@ -14,16 +14,12 @@ import typing
 import aiohttp
 import aiohttp.web
 import aiohttp_session
-import certifi
 import redis.asyncio as redis
 from ldap3 import Connection, Server, Tls
 from redis.asyncio.sentinel import Sentinel
 
 import swift_browser_ui.common.signature
 from swift_browser_ui.ui.settings import setd
-
-ssl_context = ssl.create_default_context()
-ssl_context.load_verify_locations(certifi.where())
 
 
 async def sign(
@@ -154,32 +150,6 @@ async def get_tempurl_key(request: aiohttp.web.Request) -> str:
             if ret.status != 204:
                 raise aiohttp.web.HTTPServerError(reason="TempURL key creation failure.")
     return str(temp_url_key)
-
-
-async def open_upload_runner_session(
-    request: aiohttp.web.Request,
-    project: str = "",
-) -> str:
-    """Open an upload session to the token."""
-    session = await aiohttp_session.get_session(request)
-    if not project:
-        project = request.match_info["project"]
-    try:
-        return str(session["projects"][project]["runner"])
-    except KeyError:
-        client = request.app["api_client"]
-        path = f"{setd['upload_internal_endpoint']}/{project}"
-        signature = await sign(3600, f"/{project}")
-        async with client.post(
-            path,
-            data={"token": session["token"]},
-            params=signature,
-            ssl=ssl_context,
-        ) as resp:
-            ret = str(resp.cookies["RUNNER_SESSION_ID"].value)
-            session["projects"][project]["runner"] = ret
-            session.changed()
-        return ret
 
 
 async def get_redis_client() -> redis.Redis:
