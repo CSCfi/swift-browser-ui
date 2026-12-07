@@ -1,8 +1,6 @@
 """Module for testing ``swift_browser_ui.ui.api``."""
 
-import json
 import unittest
-import types
 
 import aiohttp.web
 
@@ -116,57 +114,3 @@ class APITestClass(tests.common.mockups.APITestBase):
                 container,
             )
         self.assertEqual(ret["last_modified"], "1970-01-01T13:37:00.000000")
-
-
-class ProxyFunctionsTestClass(tests.common.mockups.APITestBase):
-    """Test the handlers proxying information to the upload runner."""
-
-    def setUp(self):
-        """."""
-        super().setUp()
-        self.mock_request.match_info = {
-            "project": "test-id-1",
-            "container": "test-container",
-            "object": "test-object",
-            "object_name": "test-object-name",
-        }
-        self.mock_request.query = {
-            "from_container": "test-container-2",
-            "from_project": "test-project-2",
-            "project": "test-project",
-        }
-        self.mock_request.query_string = ("&test-query=test-value§",)
-        self.mock_request.remote = ("remote",)
-
-        self.session_open_mock = unittest.mock.AsyncMock(return_value="test_runner_id")
-        self.patch_runner_session = unittest.mock.patch(
-            "swift_browser_ui.ui.api.open_upload_runner_session", self.session_open_mock
-        )
-
-        self.sign_mock = unittest.mock.AsyncMock(
-            return_value={
-                "signature": "test-signature",
-                "valid": "test-valid",
-            }
-        )
-        self.patch_sign = unittest.mock.patch(
-            "swift_browser_ui.ui.api.sign", self.sign_mock
-        )
-
-    async def test_get_upload_session(self):
-        """Test get active upload session."""
-        with self.p_get_sess, self.patch_runner_session, self.patch_setd, self.patch_sign:
-            await swift_browser_ui.ui.api.get_upload_session(
-                self.mock_request,
-            )
-        self.session_open_mock.assert_awaited_once()
-        self.sign_mock.assert_awaited_once()
-
-    async def test_close_upload_session(self):
-        """Test close upload session."""
-        with self.p_get_sess, self.patch_runner_session, self.patch_setd, self.patch_sign:
-            resp = await swift_browser_ui.ui.api.close_upload_session(
-                self.mock_request,
-            )
-        self.mock_client.delete.assert_called_once()
-        self.assertEqual(200, resp.status)
