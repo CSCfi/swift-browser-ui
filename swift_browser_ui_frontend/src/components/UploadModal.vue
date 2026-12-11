@@ -631,7 +631,7 @@ export default {
     checkBucketName: debounce(async function () {
       this.validationResult = await validateBucketName(
         this.active.id, this.inputBucket);
-    }, 300),
+    }, 600),
     setFile: function (item, path) {
       let entry = undefined;
       if (item.isFile) {
