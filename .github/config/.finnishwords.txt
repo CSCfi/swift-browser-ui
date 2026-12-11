@@ -220,7 +220,6 @@ kielletty
 kiellettyä
 kielletyn
 kiinni
-kiireellinen
 kirjaimella
 kirjaimet
 kirjaudu
@@ -349,7 +348,6 @@ lisätäksesi
 lisää
 loogisesti
 loppuminen
-loppuun
 luettelo
 luku
 lukuoikeus
@@ -387,7 +385,6 @@ mahdotonta
 megatavun
 meille
 meiltä
-mennessä
 merkkiä
 mikä
 mikäli
@@ -414,6 +411,8 @@ muun
 muunna
 muunnettava
 muunnettu
+muunnos
+muunnosta
 muuntotarve
 muussa
 muuta
@@ -744,6 +743,7 @@ suljet
 suodata
 suomeksi
 suorittaa
+suositellaan
 suositellut
 suuren
 suurenna
@@ -781,6 +781,7 @@ tarkistathan
 tarkistussumma
 tarkka
 tarkoittaen
+tarvitaan
 tarvitset
 tason
 taustalla
