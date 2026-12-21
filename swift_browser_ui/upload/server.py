@@ -19,21 +19,13 @@ from swift_browser_ui.upload.api import (
     handle_batch_remove_sharing_whitelist,
     handle_check_sharing_whitelist,
     handle_delete_project_whitelist,
-    handle_download_shared_object_options,
-    handle_get_object,
     handle_get_object_header,
     handle_health_check,
-    handle_post_object_chunk,
-    handle_post_object_options,
+    handle_object_header_options,
     handle_project_key,
     handle_project_whitelist,
     handle_put_object_header,
-    handle_upload_encrypted_object_options,
     handle_whitelist_options,
-)
-from swift_browser_ui.upload.auth import (
-    handle_login,
-    handle_logout,
 )
 from swift_browser_ui.upload.common import VAULT_CLIENT
 
@@ -91,22 +83,12 @@ async def servinit() -> aiohttp.web.Application:
 
     app.add_routes([aiohttp.web.get("/health", handle_health_check)])
 
-    # Add auth related routes
-    # Can use direct project post for creating a session, as it's intuitive
-    # and POST upload against an account doesn't exist
-    app.add_routes(
-        [
-            aiohttp.web.post("/{project}", handle_login),
-            aiohttp.web.delete("/{project}", handle_logout),
-        ]
-    )
-
     # Add api routes
     app.add_routes(
         [
             aiohttp.web.options(
                 "/header/{project}/{container}/{object_name:.*}",
-                handle_upload_encrypted_object_options,
+                handle_object_header_options,
             ),
             aiohttp.web.get(
                 "/header/{project}/{container}/{object_name:.*}",
@@ -148,18 +130,6 @@ async def servinit() -> aiohttp.web.Application:
                 "/cryptic/{project}/{container}",
                 handle_whitelist_options,
             ),
-        ]
-    )
-
-    app.add_routes(
-        [
-            aiohttp.web.get("/{project}/{container}/{object_name:.*}", handle_get_object),
-            aiohttp.web.options(
-                "/{project}/{container}/{object_name:.*}",
-                handle_download_shared_object_options,
-            ),
-            aiohttp.web.post("/{project}/{container}", handle_post_object_chunk),
-            aiohttp.web.options("/{project}/{container}", handle_post_object_options),
         ]
     )
 

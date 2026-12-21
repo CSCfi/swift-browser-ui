@@ -1,1 +1,1 @@
-"""Runner for swift-browser-ui upload and replication operations."""
+"""Runner for swift-browser-ui header storage and whitelist management in Vault."""

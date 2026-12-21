@@ -1,6 +1,5 @@
 """API handlers for swift-upload-runner."""
 
-import asyncio
 import base64
 import logging
 import os
@@ -9,162 +8,13 @@ import time
 import aiohttp.web
 
 from swift_browser_ui.common.vault_client import VaultClient
-from swift_browser_ui.upload.common import (
-    VAULT_CLIENT,
-    generate_download_url,
-    get_download_host,
-    get_session_id,
-)
-from swift_browser_ui.upload.replicate import ObjectReplicationProxy
+from swift_browser_ui.upload.common import VAULT_CLIENT
 
 LOGGER = logging.getLogger(__name__)
 LOGGER.setLevel(os.environ.get("LOG_LEVEL", "INFO"))
 
-CRYPTUPLOAD_Q_DEPTH = int(os.environ.get("SWIFTUI_UPLOAD_RUNNER_Q_DEPTH", 96))
 
-
-async def handle_get_object(request: aiohttp.web.Request) -> aiohttp.web.Response:
-    """Handle a request for getting object content."""
-    session = request.app[get_session_id(request)]
-
-    project = request.match_info["project"]
-    container = request.match_info["container"]
-    object_name = request.match_info["object_name"]
-
-    LOGGER.info(
-        f"Downloading from project {project}, "
-        f"from container {container}, "
-        f"the file {object_name}"
-    )
-
-    headers = {
-        "X-Auth-Token": session["token"],
-        "Accept-Encoding": "identity",
-    }
-    if "Range" in request.headers:
-        headers["Range"] = request.headers["Range"]
-        LOGGER.info(
-            f"Downloading a byte range {headers['Range']} for object {object_name}"
-        )
-
-    obj = await request.app["client"].get(
-        generate_download_url(
-            get_download_host(session["endpoint"], project),
-            container=container,
-            object_name=object_name,
-        ),
-        headers=headers,
-        params=request.query,
-    )
-
-    resp = aiohttp.web.Response(
-        body=obj.content.iter_chunked(131072),
-        headers={
-            "Content-Type": obj.headers["Content-Type"],
-            "Content-Length": obj.headers["Content-Length"],
-        },
-    )
-    return resp
-
-
-async def handle_replicate_container(
-    request: aiohttp.web.Request,
-) -> aiohttp.web.Response:
-    """Handle request to replicating a container from a source."""
-    session = get_session_id(request)
-
-    project = request.match_info["project"]
-    container = request.match_info["container"]
-
-    source_project = request.query["from_project"]
-    source_container = request.query["from_container"]
-
-    replicator = ObjectReplicationProxy(
-        request.app[session],
-        request.app["client"],
-        request.app[VAULT_CLIENT],
-        project,
-        container,
-        source_project,
-        source_container,
-        request.query["project_name"] if "project_name" in request.query else "",
-        (
-            request.query["from_project_name"]
-            if "from_project_name" in request.query
-            else ""
-        ),
-    )
-
-    # Ensure that both containers exist
-    await replicator.a_ensure_container()
-    await replicator.a_ensure_container(segmented=True)
-
-    asyncio.ensure_future(replicator.a_copy_from_container())
-
-    return aiohttp.web.Response(status=202)
-
-
-async def handle_replicate_object(request: aiohttp.web.Request) -> aiohttp.web.Response:
-    """Handle a request to replicating an object from a source."""
-    session = get_session_id(request)
-
-    project = request.match_info["project"]
-    container = request.match_info["container"]
-
-    source_project = request.query["from_project"]
-    source_container = request.query["from_container"]
-    source_object = request.query["from_object"]
-
-    replicator = ObjectReplicationProxy(
-        request.app[session],
-        request.app["client"],
-        request.app[VAULT_CLIENT],
-        project,
-        container,
-        source_project,
-        source_container,
-        request.query["project_name"] if "project_name" in request.query else "",
-        (
-            request.query["from_project_name"]
-            if "from_project_name" in request.query
-            else ""
-        ),
-    )
-
-    # Ensure that both containers exist
-    await replicator.a_ensure_container()
-    await replicator.a_ensure_container(segmented=True)
-
-    asyncio.ensure_future(replicator.a_copy_single_object(source_object))
-
-    return aiohttp.web.Response(status=202)
-
-
-async def handle_post_object_chunk(request: aiohttp.web.Request) -> aiohttp.web.Response:
-    """Handle a request for posting an object chunk."""
-    if "from_object" in request.query.keys():
-        return await handle_replicate_object(request)
-    if "from_container" in request.query.keys():
-        return await handle_replicate_container(request)
-
-    raise aiohttp.web.HTTPGone()
-
-
-async def handle_post_object_options(
-    _: aiohttp.web.Request,
-) -> aiohttp.web.Response:
-    """Handle options request for posting the object chunk."""
-    resp = aiohttp.web.Response(
-        headers={
-            "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
-            "Access-Control-Max-Age": "84600",
-        }
-    )
-
-    return resp
-
-
-async def handle_upload_encrypted_object_options(
+async def handle_object_header_options(
     _: aiohttp.web.Request,
 ) -> aiohttp.web.Response:
     """Handle options for uploading an encrypted object."""
@@ -175,21 +25,6 @@ async def handle_upload_encrypted_object_options(
             "Access-Control-Allow-Headers": "Content-Type",
         }
     )
-    return resp
-
-
-async def handle_download_shared_object_options(
-    _: aiohttp.web.Request,
-) -> aiohttp.web.Response:
-    """Handle options for downloading shared objects."""
-    resp = aiohttp.web.Response(
-        headers={
-            "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
-            "Access-Control-Max-Age": "84600",
-            "Access-Control-Allow-Headers": "Content-Type, Range",
-        }
-    )
-
     return resp
 
 
