@@ -7,6 +7,8 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 
 ## [Unreleased]
 
+## [2026.12.1] - 2026-12-21
+
 ### Security
 
 - Updated to 3.25 Alpine version on Python docker images
@@ -15,6 +17,14 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 
 - (users) Updated conversion need tag text (#1426)
 - Reduced excessive bucket name validation requests (#1425)
+
+### Added
+
+- Added bucket copy tests
+
+### Removed
+
+- Clean up old upload implementation leftovers in upload service and outdated tests
 
 ## [2026.12.0] - 2026-12-04
 
@@ -944,7 +954,8 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 - GH (GH #493) redesign upload UI
   - removed vue-material-design-icons
 
-[Unreleased]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/swift-browser-ui/compare/2026.12.0...HEAD
+[Unreleased]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/swift-browser-ui/compare/2026.12.1...HEAD
+[2026.12.1]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/swift-browser-ui/compare/2026.12.0...2026.12.1
 [2026.12.0]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/swift-browser-ui/compare/2026.11.0...2026.12.0
 [2026.11.0]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/swift-browser-ui/compare/2026.10.1...2026.11.0
 [2026.10.1]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/swift-browser-ui/compare/2026.10.0...2026.10.1
