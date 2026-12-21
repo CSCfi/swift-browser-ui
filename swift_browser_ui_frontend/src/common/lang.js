@@ -128,8 +128,8 @@ let default_translations = {
         back_to_sharing_buckets: "Back to buckets you have shared",
         back_to_shared_buckets: "Back to buckets shared with you",
         conversion_need: "Conversion need",
-        urgent_label: "Urgent",
-        end_of_year_label: "By the end of 2026",
+        urgent_label: "Conversion required",
+        end_of_year_label: "Conversion recommended",
       },
       tableOptions: {
         displayOptions: "Display options",
@@ -724,8 +724,8 @@ let default_translations = {
         back_to_sharing_buckets: "Takaisin",
         back_to_shared_buckets: "Takaisin",
         conversion_need: "Muuntotarve",
-        urgent_label: "Kiireellinen",
-        end_of_year_label: "Vuoden 2026 loppuun mennessä",
+        urgent_label: "Muunnos tarvitaan",
+        end_of_year_label: "Muunnosta suositellaan",
       },
       tableOptions: {
         displayOptions: "Näyttöasetukset",

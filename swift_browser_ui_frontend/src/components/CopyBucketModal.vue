@@ -265,7 +265,7 @@ export default {
     checkValidity: debounce(async function () {
       this.validationResult = await validateBucketName(
         this.active.id, this.bucketName);
-    }, 300, { leading: true }),
+    }, 600, { leading: true }),
     handleKeyDown: function (e) {
       if (e.key === "Escape") {
         this.cancelCopy();

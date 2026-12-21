@@ -154,7 +154,7 @@ export default {
     checkBucketName: debounce(async function () {
       this.validationResult = await validateBucketName(
         this.active.id, this.bucketName);
-    }, 300),
+    }, 600),
     createContainer: async function () {
       this.validationResult = await validateBucketName(
         this.active.id, this.bucketName);
