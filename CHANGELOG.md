@@ -7,6 +7,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- Updated to 3.25 Alpine version on Python docker images
+
 ## [2026.12.0] - 2026-12-04
 
 ### Removed
