@@ -11,6 +11,11 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 
 - Updated to 3.25 Alpine version on Python docker images
 
+### Changed
+
+- (users) Updated conversion need tag text (#1426)
+- Reduced excessive bucket name validation requests (#1425)
+
 ## [2026.12.0] - 2026-12-04
 
 ### Removed
