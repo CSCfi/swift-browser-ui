@@ -417,7 +417,10 @@ class VaultClient:
         :param header: header as b64 encoded string
         :param owner: name of the project that owns the container
         """
-        LOGGER.info(f"Pushing header to vault: {header}")
+        LOGGER.info(
+            f"Pushing header to vault for project {project}, bucket {container}, path {path}, owner {owner}"
+        )
+        LOGGER.debug(f"Header: {header}")
 
         if owner:
             await self._request(
